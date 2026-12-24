@@ -1,9 +1,11 @@
 # Golang Rest Client for Meridian API
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/qiwi1272/meridian-rest.svg)](https://pkg.go.dev/github.com/qiwi1272/meridian-rest)
-[![Release](https://github.com/qiwi1272/meridian-rest/actions/workflows/release.yaml/badge.svg)](https://github.com/qiwi1272/meridian-wss/actions/workflows/release.yaml)
+[![Release](https://github.com/qiwi1272/meridian-rest/actions/workflows/release.yaml/badge.svg)](https://github.com/qiwi1272/meridian-rest/actions/workflows/release.yaml)
 
 Lightweight golang client for interacting with the [Meridian](https://meridian.xyz) API (formerly Ethereal).
+
+This client covers REST execution and state snapshots (orders, cancels, balances, positions, products). For real-time market data and account event streams, pair it with [meridian-wss](https://github.com/qiwi1272/meridian-wss) for full API coverage.
 
 ## Migrating from Ethereal
 
@@ -57,36 +59,11 @@ Contributions are welcome! Please open issues or pull requests as needed.
 
 ## Todo
 
-Endpoints the client doesn't cover yet, from the [OpenAPI spec](https://api.meridian.xyz/openapi.json). **New** marks endpoints added or changed in Meridian.
+Live market data (`L2Book`, `Ticker`, `TradeFill`) and account events (`OrderUpdate`, `OrderFill`, `PositionUpdate`, `SubaccountLiquidation`, `TokenTransfer`) are handled by [meridian-wss](https://github.com/qiwi1272/meridian-wss) rather than duplicated here. Remaining REST-only work:
 
-**Orders**
-- [ ] `POST /v1/order/cancel-all`: cancel every open order for the subaccount
-- [ ] `POST /v1/order/batch`: place and cancel in one request (the client currently sends batches as concurrent single requests)
-- [ ] `POST /v1/order/dry-run`: simulate an order (unsigned body)
-- [ ] `GET /v1/order`, `GET /v1/order/{id}`, `GET /v1/order/{id}/group`: query orders
-- [ ] `GET /v1/order/fill`, `GET /v1/order/trade`: fill and trade history
-
-**Positions and fees**
-- [ ] `GET /v1/position/active`, `GET /v1/position/{id}`, `GET /v1/position/fill`, `GET /v1/position/liquidation`
-- [ ] **New** `GET /v1/position-fee`, `GET /v1/position-fee/projected-rate`: mPerp position fees
-- [ ] **New** `GET /v1/funding` (now takes `startTime`/`endTime` with cursor pagination instead of `range`), `GET /v1/funding/projected-rate` (replaces `/v1/funding/projected`)
-
-**Products and market data**
-- [ ] `GET /v1/product/{id}`, `GET /v1/product/market-price`, `GET /v1/product/market-liquidity`
-- [ ] **New** `GET /v1/product/mark-price-gap`: scheduled mark-price gaps for mPerps
-
-**Tokens and transfers**
-- [ ] **New** `POST /v1/token/convert`: move balance between quote-token pools (signed `ConvertToken`)
-- [ ] `GET /v1/token`, `GET /v1/token/{id}`, `GET /v1/token/transfer`
-- [ ] `POST /v1/token/{id}/withdraw`, `GET /v1/token/withdraw` (signed `InitiateWithdraw`)
-
-**Accounts and signers**
-- [ ] `GET /v1/subaccount/{id}`, plus support for more than one subaccount per client
-- [ ] Linked signers: `GET /v1/linked-signer`, `POST /v1/linked-signer/link`, `/refresh`, `/extend`, `DELETE /v1/linked-signer/revoke`
-
-**Utilities**
-- [ ] `GET /v1/time`: sync the clock used for `nonce` / `signedAt`
-- [ ] `GET /v1/rate-limit/config`, `GET /v1/maintenance`
-
-**Models and housekeeping**
-- [ ] Add Meridian fields to the existing models: `marginMode`, `quoteTokenAddress` and `DELISTED` status on `Product`; `positionFeeUsd` / `positionFeeAccruedUsd` on positions and balances
+- Order endpoints: `POST /v1/order/cancel-all`, `POST /v1/order/batch`, `POST /v1/order/dry-run`
+- Token operations: `POST /v1/token/convert`, `POST /v1/token/{id}/withdraw`, `GET /v1/token`
+- Multiple subaccounts per client and linked signers (`/v1/linked-signer`)
+- Funding, position fees, and mark-price gaps (`/v1/funding`, `/v1/position-fee`, `/v1/product/mark-price-gap`)
+- Clock sync (`GET /v1/time`), rate-limit config, and maintenance status
+- Meridian model fields (`marginMode`, `quoteTokenAddress`, `DELISTED` on `Product`; `positionFeeUsd` / `positionFeeAccruedUsd` on positions and balances)
